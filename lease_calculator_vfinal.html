@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lease Price Calculator - Mainland Truck and Trailer Sales</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Helvetica', sans-serif; background-color: #f9fafb; }
+    .container { max-width: 750px; margin: 0 auto; padding: 20px; }
+    .header, .footer { background-color: #1e3a8a; color: white; padding: 20px; text-align: center; border-radius: 8px; margin-bottom: 20px; }
+    .form-group { margin-bottom: 1.5rem; }
+    .form-group label { display: block; font-weight: bold; margin-bottom: 0.5rem; color: #1f2937; }
+    .form-group input, .form-group select { width: 100%; padding: 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 1rem; background-color: #ffffff; }
+    .calculation-details { margin-top: 2rem; padding: 1.5rem; background-color: #ffffff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .calculation-details h3 { font-size: 1.25rem; font-weight: bold; color: #1e3a8a; margin-bottom: 1rem; }
+    .calculation-details p { margin-bottom: 0.5rem; }
+    .total-price { font-size: 1.5rem; font-weight: bold; color: #1e3a8a; margin-top: 1rem; text-align: right; }   
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+
+    <p class="text-2xl font-bold">Lease Price Calculator</p>
+  </div>
+  <div class="container">
+    <form id="leaseForm" class="bg-white p-6 rounded-lg shadow-md">
+      <div class="form-group">
+        <label for="chassisType">Chassis Type</label>
+        <select id="chassisType" name="chassisType" required>
+          <option value="20'-40'-45' Tridem 12 Pin Combo">20'-40'-45' Tridem 12 Pin Combo</option>
+          <option value="40' Tridem">40' Tridem</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="distanceUnit">Distance Unit</label>
+        <select id="distanceUnit" name="distanceUnit" required onchange="updateDistanceLabel()">
+          <option value="miles">Miles</option>
+          <option value="km">Km</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="pricePerUnit" id="pricePerUnitLabel">Price per Mile ($)</label>
+        <input type="number" id="pricePerUnit" name="pricePerUnit" value="0.09" min="0" step="0.0001" required>
+      </div>
+      <div class="form-group">
+        <label for="startDate">Lease Start Date</label>
+        <input type="date" id="startDate" name="startDate" required>
+      </div>
+      <div class="form-group">
+        <label for="endDate">Lease End Date</label>
+        <input type="date" id="endDate" name="endDate" required>
+      </div>
+      <div class="form-group">
+        <label for="estimatedDistance">Estimated Distance</label>
+        <input type="number" id="estimatedDistance" name="estimatedDistance" value="1000" min="0" step="1" required>
+      </div>
+      <div class="form-group">
+        <label for="satelliteDistance">Satellite Distance</label>
+        <input type="number" id="satelliteDistance" name="satelliteDistance" value="1200" min="0" step="1" required>
+      </div>
+      <div class="form-group">
+        <label for="dailyRate">Daily Rate ($)</label>
+        <input type="number" id="dailyRate" name="dailyRate" value="50" min="0" step="0.01" required>
+      </div>
+      <div class="form-group">
+        <label for="weeklyRate">Weekly Rate ($)</label>
+        <input type="number" id="weeklyRate" name="weeklyRate" value="300" min="0" step="0.01" required>
+      </div>
+      <div class="form-group">
+        <label for="monthlyRate">Monthly Rate ($)</label>
+        <input type="number" id="monthlyRate" name="monthlyRate" value="650" min="0" step="0.01" required>
+      </div>
+      <button type="button" onclick="calculateLeasePrice()" class="w-full bg-blue-800 text-white py-2 rounded-lg hover:bg-blue-900">Calculate Price</button>
+    </form>
+    <div id="result" class="calculation-details hidden">
+      <h3>Lease Summary</h3>
+      <div id="summaryText"></div>
+      <p id="finalTotal" class="total-price"></p>
+    </div>
+  </div>
+  <div id="result" class="calculation-details hidden">
+      <h3>Lease Summary</h3>
+      <div id="summaryText"></div>
+      <p id="finalTotal" class="total-price"></p>
+      <button class="download-btn" onclick="downloadPDF()">Download PDF</button>
+    </div>
+  <div class="footer">
+    <p>Mainland Truck and Trailer Sales</p>
+    <p>9616 188 St, Surrey, BC V4N 3M2 | +1 866-888-6887</p>
+  </div>
+  <script>
+    function updateDistanceLabel() {
+      const unit = document.getElementById('distanceUnit').value;
+      const label = document.getElementById('pricePerUnitLabel');
+      label.innerText = unit === 'km' ? 'Price per Km ($)' : 'Price per Mile ($)';
+    }
+
+    function calculateLeasePrice() {
+      const start = new Date(document.getElementById('startDate').value);
+      const end = new Date(document.getElementById('endDate').value);
+      const dailyRate = parseFlo1
+      at(document.getElementById('dailyRate').value);
+      const weeklyRate = parseFloat(document.getElementById('weeklyRate').value);
+      const monthlyRate = parseFloat(document.getElementById('monthlyRate').value);
+      const unitRate = parseFloat(document.getElementById('pricePerUnit').value);
+      const distanceUnit = document.getElementById('distanceUnit').value;
+      const estimatedDistance = parseFloat(document.getElementById('estimatedDistance').value);
+      const satelliteDistance = parseFloat(document.getElementById('satelliteDistance').value);
+      const days = (end - start) / (1000 * 60 * 60 * 24) + 1;
+
+      let leasePrice = 0;
+      let rateExplanation = '';
+
+      if (days <= 5) {
+        leasePrice = days * dailyRate;
+        rateExplanation = `${days} days x $${dailyRate.toFixed(2)} = $${leasePrice.toFixed(2)} (Daily Rate)`;
+      } else if (days <= 7) {
+        leasePrice = weeklyRate;
+        rateExplanation = `Weekly Rate = $${weeklyRate.toFixed(2)}`;
+      } else if (days <= 30) {
+        const fullWeeks = Math.floor(days / 7);
+        const extraDays = days % 7;
+        const weeklyPart = fullWeeks * weeklyRate;
+        const dailyPart = extraDays * (weeklyRate / 7);
+        leasePrice = weeklyPart + dailyPart;
+        rateExplanation = `${fullWeeks} weeks x $${weeklyRate.toFixed(2)} + ${extraDays} days x $${(weeklyRate/7).toFixed(2)} = $${leasePrice.toFixed(2)}`;
+        if (leasePrice > monthlyRate) {
+          leasePrice = monthlyRate;
+          rateExplanation += `\nChosen Monthly Rate instead: $${monthlyRate.toFixed(2)} (cheaper)`;
+        }
+      } else {
+        const months = Math.floor(days / 30);
+        const extraDays = days % 30;
+        const monthPart = months * monthlyRate;
+        const dayPart = extraDays * (monthlyRate / 30);
+        leasePrice = monthPart + dayPart;
+        rateExplanation = `${months} months x $${monthlyRate.toFixed(2)} + ${extraDays} days x $${(monthlyRate/30).toFixed(2)} = $${leasePrice.toFixed(2)}`;
+      }
+
+      const preChargedMileage = estimatedDistance * unitRate;
+      const finalMileage = satelliteDistance * unitRate;
+      const mileageAdjustment = finalMileage - preChargedMileage;
+      const finalAmountDue = leasePrice + mileageAdjustment;
+
+      const result = document.getElementById('result');
+      const summaryText = document.getElementById('summaryText');
+      summaryText.innerHTML = `
+        <p>Lease Duration: ${days} days</p>
+        <p><strong>Lease Rate Calculation:</strong><br>${rateExplanation}</p>
+        <p><strong>Pre-Charged Mileage:</strong><br>${estimatedDistance} ${distanceUnit} x $${unitRate.toFixed(2)} = $${preChargedMileage.toFixed(2)}</p>
+        <p><strong>Final Mileage:</strong><br>${satelliteDistance} ${distanceUnit} x $${unitRate.toFixed(2)} = $${finalMileage.toFixed(2)}</p>
+        <p><strong>Mileage Adjustment:</strong> $${mileageAdjustment.toFixed(2)}</p>
+        <p><strong>Total Lease Charge: $${leasePrice.toFixed(2)}</strong></p>
+        <p><strong>Total Due (Final): $${finalAmountDue.toFixed(2)}</strong></p>
+      `;
+      document.getElementById('finalTotal').innerText = `Final Invoice: $${finalAmountDue.toFixed(2)}`;
+      result.classList.remove('hidden');
+      
+      async function downloadPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const summary = document.getElementById("summaryText").innerText;
+      const total = document.getElementById("finalTotal").innerText;
+
+      doc.setFontSize(14);
+      doc.text("Lease Summary", 10, 20);
+
+      doc.setFontSize(10);
+      const lines = doc.splitTextToSize(summary + "\n" + total, 180);
+      doc.text(lines, 10, 30);
+
+      const today = new Date().toISOString().split("T")[0];
+      doc.save(`Lease_Summary_${today}.pdf`);
+    }
+    }
+  </script>
+</body>
+</html>
